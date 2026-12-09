@@ -145,7 +145,7 @@ The release uses the same definition (see [Reproducible builds](#reproducible-bu
 
 | Changed input | Required version change |
 |---|---|
-| `alpine/APKBUILD.in`, `alpine/depmod.sh.in`, `scripts/build-apk.sh` | Increase `rebuild` of each Alpine target in `versions/targets.json`. |
+| `alpine/APKBUILD.in`, `alpine/depmod.sh.in`, `alpine/objtool-sigaltstack.c`, `scripts/build-apk.sh` | Increase `rebuild` of each Alpine target in `versions/targets.json`. |
 | `IMAGE_ALPINE_<release>` | Increase `rebuild` of each Alpine target of this release. |
 | `debian/`, `scripts/build-deb.sh`, the `DEB_BUILD_IMAGE` image, `DEBIAN_SNAPSHOT` | Increase `DEB_REVISION` in `versions/upstream.env`. |
 | `patches/`, `scripts/fetch-upstream.sh`, the upstream commit | Increase `rebuild` of each Alpine target and `DEB_REVISION` (or set a new `AWG_VERSION`). |
@@ -180,6 +180,10 @@ same. If it is not the same, the release compares the package inputs:
 
 - The Alpine build sets `-frandom-seed`. Without it, the `latent_entropy` GCC plugin of the
   kernel adds random values.
+- The Alpine build runs `objtool` with the preload library `alpine/objtool-sigaltstack.c`.
+  `objtool` of Linux 7.x stops on CPUs with AMX, for example on the GitHub runners. The library
+  does not change the module. Remove it when the Alpine kernels contain the upstream fix (Linux
+  commit 244c6190fc44, "objtool: Fix signal handler stack size calculation").
 - The Alpine build uses the current Alpine packages (for example `gcc` and `abuild`). Alpine
   does not keep old package versions. If Alpine updates them in a stable release, a new build
   can be different. Then the release keeps the published package (see above). The new build
@@ -193,7 +197,7 @@ same. If it is not the same, the release compares the package inputs:
 1. Get the new digests:
 
    ```sh
-   for i in alpine:3.24 alpine:3.23 debian:trixie debian:bookworm; do
+   for i in alpine:3.25 alpine:3.24 debian:trixie debian:bookworm; do
      echo "$i $(docker buildx imagetools inspect "$i" | awk '/^Digest:/ {print $2; exit}')"
    done
    ```
@@ -224,11 +228,24 @@ same. If it is not the same, the release compares the package inputs:
 
 ## Add or remove a target
 
-- Add an Alpine target: add an entry to `alpine[]`. Use the current kernel version from
-  `scripts/check-updates.py --dry-run`. Set `rebuild` to 0.
+- Add an Alpine target: add an entry to `alpine[]`. Set `kver` to a temporary value, `krel`
+  to 0, and `rebuild` to 0. Then run `scripts/check-updates.py`. It sets the current kernel
+  version and `rebuild` to 0. The `--dry-run` option does not show new entries.
+- Add an Alpine release:
+  1. Add `IMAGE_ALPINE_<X_Y>` to `versions/build.env`. Get the digest as in
+     [Update the container images](#update-the-container-images-or-the-debian-snapshot).
+     Without this value, `scripts/container.sh` stops.
+  2. Add an Alpine target for each flavor and architecture.
+  3. Make sure that `scripts/test/run-vm-test.sh --image-key alpine <release> <flavor> <arch>`
+     finds a cloud image. If Alpine changes the names of the cloud images, change
+     `image_url()` in the script and `tests/vm-image.bats`.
+  4. Change the supported releases in `README.md`.
 - Add a Debian suite or architecture: add an entry to `debian[]`.
 - Remove a target: remove its entry. The next release removes its packages and indexes from
   the package repository. Tell the users before you remove a target.
+- Remove an Alpine release: remove its targets and its `IMAGE_ALPINE_<X_Y>` value. Change
+  `README.md` (supported releases and
+  [Upgrade to a new Alpine release](../README.md#upgrade-to-a-new-alpine-release)).
 
 ## Test on your computer
 
@@ -303,6 +320,7 @@ python3 scripts/lint-docs.py
 | `Cannot install linux-headers-...=... The lock is old.` | Debian released new kernel headers. | Run `track-updates`. |
 | `Tag ... points to ..., not to ...` | The upstream tag moved. | Examine the upstream change. Then set `AWG_COMMIT`. |
 | `DKMS build failed` | The module does not compile with this kernel. | Add a patch, or wait for an upstream fix. |
+| `objtool ... sigaltstack failed: Out of memory` | The `objtool` preload library is not used. | Make sure that `alpine/APKBUILD.in` gives `objtool=` to `make`. |
 | `the new build is different from the published package` | Same version, different content, and different package inputs. | Increase the version that the message gives. |
 | `the build tools changed, but the package inputs did not change` | Alpine updated a build tool. This is a warning. | No action. The release keeps the published package. |
 | `Cannot read ... Start the run again.` | The GitHub API gave an error. | Start the run again. |

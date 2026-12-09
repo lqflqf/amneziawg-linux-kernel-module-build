@@ -23,14 +23,21 @@ install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 # !usrmerge: the Alpine kernel packages keep the modules in /lib/modules, thus this package must too.
 # !archcheck: abuild cannot find the architecture in a compressed module (.ko.gz).
 options="!check !usrmerge !archcheck"
-source="amneziawg-linux-kernel-module-$_awgver.tar.gz"
+source="amneziawg-linux-kernel-module-$_awgver.tar.gz objtool-sigaltstack.c"
 builddir="$srcdir/amneziawg-linux-kernel-module-$_awgver"
 
 build() {
 	unset LDFLAGS
+	# objtool of Linux 7.x stops on CPUs with AMX (see objtool-sigaltstack.c). Run objtool with
+	# a preload library that gives it a larger signal stack. The module does not change.
+	local objtool="/usr/src/linux-headers-$_kabi/tools/objtool/objtool"
+	gcc -O2 -shared -fPIC -o "$srcdir/objtool-sigaltstack.so" "$srcdir/objtool-sigaltstack.c"
+	printf '#!/bin/sh\nLD_PRELOAD=%s exec %s "$@"\n' \
+		"$srcdir/objtool-sigaltstack.so" "$objtool" >"$srcdir/objtool"
+	chmod +x "$srcdir/objtool"
 	# The latent_entropy GCC plugin of the kernel uses random values unless -frandom-seed is set.
 	# A fixed seed makes the build reproducible.
-	make -C src KERNELDIR="/usr/src/linux-headers-$_kabi" \
+	make -C src KERNELDIR="/usr/src/linux-headers-$_kabi" objtool="$srcdir/objtool" \
 		KCFLAGS="-frandom-seed=amneziawg-$_awgver-$_kabi" module
 }
 
