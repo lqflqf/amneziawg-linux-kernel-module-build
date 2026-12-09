@@ -145,7 +145,7 @@ The release uses the same definition (see [Reproducible builds](#reproducible-bu
 
 | Changed input | Required version change |
 |---|---|
-| `alpine/APKBUILD.in`, `alpine/depmod.sh.in`, `scripts/build-apk.sh` | Increase `rebuild` of each Alpine target in `versions/targets.json`. |
+| `alpine/APKBUILD.in`, `alpine/depmod.sh.in`, `alpine/objtool-sigaltstack.c`, `scripts/build-apk.sh` | Increase `rebuild` of each Alpine target in `versions/targets.json`. |
 | `IMAGE_ALPINE_<release>` | Increase `rebuild` of each Alpine target of this release. |
 | `debian/`, `scripts/build-deb.sh`, the `DEB_BUILD_IMAGE` image, `DEBIAN_SNAPSHOT` | Increase `DEB_REVISION` in `versions/upstream.env`. |
 | `patches/`, `scripts/fetch-upstream.sh`, the upstream commit | Increase `rebuild` of each Alpine target and `DEB_REVISION` (or set a new `AWG_VERSION`). |
@@ -180,6 +180,10 @@ same. If it is not the same, the release compares the package inputs:
 
 - The Alpine build sets `-frandom-seed`. Without it, the `latent_entropy` GCC plugin of the
   kernel adds random values.
+- The Alpine build runs `objtool` with the preload library `alpine/objtool-sigaltstack.c`.
+  `objtool` of Linux 7.x stops on CPUs with AMX, for example on the GitHub runners. The library
+  does not change the module. Remove it when the Alpine kernels contain the upstream fix (Linux
+  commit 244c6190fc44, "objtool: Fix signal handler stack size calculation").
 - The Alpine build uses the current Alpine packages (for example `gcc` and `abuild`). Alpine
   does not keep old package versions. If Alpine updates them in a stable release, a new build
   can be different. Then the release keeps the published package (see above). The new build
@@ -316,6 +320,7 @@ python3 scripts/lint-docs.py
 | `Cannot install linux-headers-...=... The lock is old.` | Debian released new kernel headers. | Run `track-updates`. |
 | `Tag ... points to ..., not to ...` | The upstream tag moved. | Examine the upstream change. Then set `AWG_COMMIT`. |
 | `DKMS build failed` | The module does not compile with this kernel. | Add a patch, or wait for an upstream fix. |
+| `objtool ... sigaltstack failed: Out of memory` | The `objtool` preload library is not used. | Make sure that `alpine/APKBUILD.in` gives `objtool=` to `make`. |
 | `the new build is different from the published package` | Same version, different content, and different package inputs. | Increase the version that the message gives. |
 | `the build tools changed, but the package inputs did not change` | Alpine updated a build tool. This is a warning. | No action. The release keeps the published package. |
 | `Cannot read ... Start the run again.` | The GitHub API gave an error. | Start the run again. |

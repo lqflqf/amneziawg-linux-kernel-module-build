@@ -53,7 +53,14 @@ NOT_RELEASE = (
 SHARED = ("scripts/lib.sh", "scripts/container.sh")
 SOURCE = ("patches/", "scripts/fetch-upstream.sh")
 PACKAGE_FILES = {
-    "apk": ("alpine/APKBUILD.in", "alpine/depmod.sh.in", "scripts/build-apk.sh", *SOURCE, *SHARED),
+    "apk": (
+        "alpine/APKBUILD.in",
+        "alpine/depmod.sh.in",
+        "alpine/objtool-sigaltstack.c",
+        "scripts/build-apk.sh",
+        *SOURCE,
+        *SHARED,
+    ),
     "deb": ("debian/", "scripts/build-deb.sh", *SOURCE, *SHARED),
     "keys": (
         "keys/apk/",

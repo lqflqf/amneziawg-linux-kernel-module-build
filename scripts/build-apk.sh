@@ -47,7 +47,7 @@ echo 'PACKAGER="AmneziaWG package builder <lqflqf@users.noreply.github.com>"' >>
 work="$OUT_DIR/work/apk/$release-$flavor-$arch"
 rm -rf "$work"
 mkdir -p "$work"
-cp "$SRC_TARBALL" "$work/"
+cp "$SRC_TARBALL" "$ROOT_DIR/alpine/objtool-sigaltstack.c" "$work/"
 
 sed -e "s|@FLAVOR@|$flavor|" -e "s|@KVER@|$kver|" -e "s|@KREL@|$krel|" \
 	-e "s|@PKGREL@|$pkgrel|" -e "s|@AWG_VERSION@|$AWG_VERSION|" \
