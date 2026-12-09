@@ -16,7 +16,7 @@ Keep the upstream AmneziaWG Linux Kernel Module source repository unchanged. The
 -   Build pre-compiled APK packages.
 -   Build each package for a specific Alpine release, kernel flavor,
     kernel ABI, and CPU architecture.
--   Start with Alpine 3.24 and 3.23.
+-   Support Alpine 3.25 and 3.24.
 -   Start with the `virt` and `lts` kernel flavors.
 -   Start with `x86_64` and `aarch64`.
 -   Rebuild a package when its target kernel ABI changes.

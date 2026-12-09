@@ -193,7 +193,7 @@ same. If it is not the same, the release compares the package inputs:
 1. Get the new digests:
 
    ```sh
-   for i in alpine:3.24 alpine:3.23 debian:trixie debian:bookworm; do
+   for i in alpine:3.25 alpine:3.24 debian:trixie debian:bookworm; do
      echo "$i $(docker buildx imagetools inspect "$i" | awk '/^Digest:/ {print $2; exit}')"
    done
    ```
@@ -224,11 +224,24 @@ same. If it is not the same, the release compares the package inputs:
 
 ## Add or remove a target
 
-- Add an Alpine target: add an entry to `alpine[]`. Use the current kernel version from
-  `scripts/check-updates.py --dry-run`. Set `rebuild` to 0.
+- Add an Alpine target: add an entry to `alpine[]`. Set `kver` to a temporary value, `krel`
+  to 0, and `rebuild` to 0. Then run `scripts/check-updates.py`. It sets the current kernel
+  version and `rebuild` to 0. The `--dry-run` option does not show new entries.
+- Add an Alpine release:
+  1. Add `IMAGE_ALPINE_<X_Y>` to `versions/build.env`. Get the digest as in
+     [Update the container images](#update-the-container-images-or-the-debian-snapshot).
+     Without this value, `scripts/container.sh` stops.
+  2. Add an Alpine target for each flavor and architecture.
+  3. Make sure that `scripts/test/run-vm-test.sh --image-key alpine <release> <flavor> <arch>`
+     finds a cloud image. If Alpine changes the names of the cloud images, change
+     `image_url()` in the script and `tests/vm-image.bats`.
+  4. Change the supported releases in `README.md`.
 - Add a Debian suite or architecture: add an entry to `debian[]`.
 - Remove a target: remove its entry. The next release removes its packages and indexes from
   the package repository. Tell the users before you remove a target.
+- Remove an Alpine release: remove its targets and its `IMAGE_ALPINE_<X_Y>` value. Change
+  `README.md` (supported releases and
+  [Upgrade to a new Alpine release](../README.md#upgrade-to-a-new-alpine-release)).
 
 ## Test on your computer
 

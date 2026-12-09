@@ -15,7 +15,7 @@ This repository does not supply the `awg` tool. To configure an interface, insta
 
 | System | Release | Kernel | Architecture | Package |
 |---|---|---|---|---|
-| Alpine Linux | 3.24, 3.23 | `linux-virt`, `linux-lts` | `x86_64`, `aarch64` | `amneziawg-virt`, `amneziawg-lts` |
+| Alpine Linux | 3.25, 3.24 | `linux-virt`, `linux-lts` | `x86_64`, `aarch64` | `amneziawg-virt`, `amneziawg-lts` |
 | Debian | 13 (trixie), 12 (bookworm) | Debian kernels with headers | `amd64`, `arm64` | `amneziawg-dkms` |
 
 Run all commands in this document as `root`.
@@ -90,6 +90,47 @@ new kernel before the package for that kernel is available.
 - When Alpine releases a new kernel, the workflow builds a new package.
 - If `apk upgrade` shows a conflict for `linux-virt` or `linux-lts`, wait for the new package.
   Then run `apk update` and `apk upgrade` again.
+
+### Upgrade to a new Alpine release
+
+The package repository contains packages only for the Alpine releases in
+[Supported systems](#supported-systems). Support for Alpine 3.23 stopped. The package
+repository does not contain the directory `alpine/v3.23` now. To continue to get packages,
+upgrade to a supported release.
+
+1. Change the release in all lines of `/etc/apk/repositories`. Also change the line of
+   this package repository. For example, change `v3.23` to `v3.25`:
+
+   ```sh
+   sed -i 's|/v3\.23/|/v3.25/|g' /etc/apk/repositories
+   ```
+
+2. Upgrade all packages.
+
+   ```sh
+   apk update
+   apk upgrade --available
+   ```
+
+3. Do step 5 of [Install on Alpine Linux](#install-on-alpine-linux). Then reboot the system.
+
+> **Caution:** If you change only the Alpine lines, `apk` does not install the new kernel.
+> It does not show an error. The old kernel stays on the system.
+>
+> **Caution:** Do not use a release that is not in [Supported systems](#supported-systems)
+> in the line of this package repository. If `apk` does not have an index for a line,
+> `apk upgrade` can stop.
+
+If you do not upgrade, remove the line of this package repository from
+`/etc/apk/repositories`. Then remove the packages:
+
+```sh
+apk del amneziawg-virt amneziawg-keys
+```
+
+This command also removes the public key of the package repository. For the `lts` kernel, use
+`amneziawg-lts`. To install the packages again, do all the steps of
+[Install on Alpine Linux](#install-on-alpine-linux).
 
 ## Install on Debian
 
@@ -209,6 +250,7 @@ ip link del dev awg0
 |---|---|---|
 | `apk`: `UNTRUSTED signature` | The public key is not installed. | Do step 2 of the Alpine procedure again. |
 | `apk`: conflict for `linux-virt` or `linux-lts` | The package for the new kernel is not available yet. | Wait one day. Then try again. |
+| `apk update`: `HTTP 404` for this package repository, or `apk upgrade`: `stale/unavailable repositories` | The package repository does not support your Alpine release. | Do [Upgrade to a new Alpine release](#upgrade-to-a-new-alpine-release). |
 | `modprobe`: `Module amneziawg not found` (Alpine) | The running kernel is not the kernel of the package. | Reboot into the new kernel. |
 | `apt`: `NO_PUBKEY` or `not signed` | The keyring file is missing or old. | Do step 3 of the Debian procedure again. Then install `amneziawg-archive-keyring`. |
 | `apt`: `Release file ... is expired` | The repository did not sign its metadata again in time. | Wait one day. If the problem continues, open an issue in the build repository. |

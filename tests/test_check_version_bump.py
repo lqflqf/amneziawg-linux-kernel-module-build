@@ -66,7 +66,7 @@ def test_shared_script_change_needs_all_versions(repo: Repo) -> None:
     repo.append("scripts/lib.sh", "\n# change\n")
     rc, out = check(repo)
     assert rc == 1
-    assert "Alpine 3.23 lts aarch64" in out
+    assert "Alpine 3.24 lts aarch64" in out
     assert "Debian amneziawg-dkms: increase DEB_REVISION" in out
     assert "Keyring packages: increase KEYS_VERSION" in out
     bump_rebuild(repo)

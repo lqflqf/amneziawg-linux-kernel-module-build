@@ -63,14 +63,16 @@ esac
 image_url() {
 	if [ "$distro" = alpine ]; then
 		local base="https://dl-cdn.alpinelinux.org/alpine/v$release/releases/cloud"
-		local fw=bios metal=""
-		[ "$qarch" = aarch64 ] && fw=uefi
+		local metal=""
 		# The "metal" images use the linux-lts kernel. The other images use linux-virt.
 		[ "$flavor" = lts ] && metal="-metal"
+		# Use only the names alpine-<release>.<n>-<arch>-cloudinit[-metal]-r<n>.qcow2 (Alpine 3.24.2 and
+		# later, Limine boot loader). Other names contain this name (for example generic_alpine-...),
+		# thus the pattern starts at href=".
 		local file
 		file="$(curl -fsSL "$base/" |
-			grep -oE "generic_alpine-$release\.[0-9]+-$qarch-$fw-cloudinit$metal-r[0-9]+\.qcow2\"" |
-			tr -d '"' | sort -V | tail -n 1)"
+			grep -oE "href=\"alpine-${release//./\\.}\.[0-9]+-$qarch-cloudinit$metal-r[0-9]+\.qcow2\"" |
+			sed -e 's/^href="//' -e 's/"$//' | sort -V | tail -n 1)"
 		[ -n "$file" ] || die "Cannot find an Alpine $release $qarch$metal cloud image in $base"
 		echo "$base/$file"
 	else
