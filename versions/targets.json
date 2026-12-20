@@ -1,13 +1,13 @@
 {
   "alpine": [
     {"release": "3.25", "flavor": "virt", "arch": "x86_64", "kver": "7.3.10", "krel": 0, "rebuild": 0},
-    {"release": "3.25", "flavor": "virt", "arch": "aarch64", "kver": "7.3.9", "krel": 0, "rebuild": 0},
+    {"release": "3.25", "flavor": "virt", "arch": "aarch64", "kver": "7.3.10", "krel": 0, "rebuild": 0},
     {"release": "3.25", "flavor": "lts", "arch": "x86_64", "kver": "7.3.10", "krel": 0, "rebuild": 0},
-    {"release": "3.25", "flavor": "lts", "arch": "aarch64", "kver": "7.3.9", "krel": 0, "rebuild": 0},
+    {"release": "3.25", "flavor": "lts", "arch": "aarch64", "kver": "7.3.10", "krel": 0, "rebuild": 0},
     {"release": "3.24", "flavor": "virt", "arch": "x86_64", "kver": "6.18.69", "krel": 0, "rebuild": 0},
-    {"release": "3.24", "flavor": "virt", "arch": "aarch64", "kver": "6.18.68", "krel": 0, "rebuild": 0},
+    {"release": "3.24", "flavor": "virt", "arch": "aarch64", "kver": "6.18.69", "krel": 0, "rebuild": 0},
     {"release": "3.24", "flavor": "lts", "arch": "x86_64", "kver": "6.18.69", "krel": 0, "rebuild": 0},
-    {"release": "3.24", "flavor": "lts", "arch": "aarch64", "kver": "6.18.68", "krel": 0, "rebuild": 0}
+    {"release": "3.24", "flavor": "lts", "arch": "aarch64", "kver": "6.18.69", "krel": 0, "rebuild": 0}
   ],
   "debian": [
     {"suite": "trixie", "version": "13", "arch": "amd64", "headers": "6.12.122-1"},
